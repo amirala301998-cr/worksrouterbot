@@ -21,7 +21,8 @@ from psycopg.rows import dict_row
 app = Flask(__name__)
 
 def generate_image(prompt):
-    api_key = os.environ.get("WORKSROUTER_API_KEY")
+    api_key = os.environ.get("IMAGE_API_KEY")
+    model = os.environ.get("IMAGE_MODEL", "gpt-image-2.5")
 
     if not api_key:
         raise Exception("WorksRouter API key is missing")
@@ -32,7 +33,7 @@ def generate_image(prompt):
     )
 
     response = client.images.generate(
-        model="gpt-image-2.5",
+        model=model,
         prompt=prompt,
     )
 
