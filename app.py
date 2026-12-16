@@ -100,6 +100,9 @@ def test_image():
 
     api_key = os.environ.get("WORKSROUTER_API_KEY")
 
+    print("IMAGE_API_KEY loaded:", bool(api_key))
+print("IMAGE_MODEL:", os.environ.get("IMAGE_MODEL"))
+
     if not api_key:
         return jsonify({"error": "WorksRouter API key missing"}), 500
 
