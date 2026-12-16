@@ -1,4 +1,6 @@
 import os
+from flask import request, jsonify
+from openai import OpenAI
 import json
 import logging
 from datetime import datetime
@@ -17,6 +19,44 @@ from psycopg.rows import dict_row
 # =========================
 
 app = Flask(__name__)
+
+@app.route("/test-image", methods=["GET"])
+def test_image():
+    # التحقق من كلمة السر
+    secret = os.environ.get("IMAGE_TEST_SECRET")
+    
+    if request.args.get("key") != secret or not secret:
+        return jsonify({"error": "Unauthorized"}), 401
+
+    api_key = os.environ.get("WORKSROUTER_API_KEY")
+
+    if not api_key:
+        return jsonify({"error": "WorksRouter API key missing"}), 500
+
+    try:
+        client = OpenAI(
+            base_url="https://api.worksrouter.com/v1",
+            api_key=api_key,
+        )
+
+        response = client.images.generate(
+            model="gpt-image-2.5",
+            prompt="A beautiful futuristic city at night, cinematic lighting",
+        )
+
+        image_url = response.data[0].url
+
+        return jsonify({
+            "status": "success",
+            "model": "gpt-image-2.5",
+            "image_url": image_url
+        })
+
+    except Exception as e:
+        return jsonify({
+            "status": "error",
+            "message": str(e)
+        }), 500
 
 logging.basicConfig(level=logging.INFO)
 logger = logging.getLogger(__name__)
