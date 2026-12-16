@@ -50,6 +50,46 @@ def generate_image(prompt):
 
     raise Exception("No image URL or image data returned")
 
+def handle_image_command(chat_id, user_id, prompt):
+    if not prompt.strip():
+        send_message(
+            chat_id,
+            "اكتب وصف الصورة بعد الأمر.\nمثال:\n/image قطة في الفضاء"
+        )
+        return
+
+    try:
+        send_message(chat_id, "🎨 جارٍ إنشاء الصورة، انتظر قليلاً...")
+
+        result = generate_image(prompt)
+
+        if isinstance(result, bytes):
+            import base64
+            import requests
+
+            response = requests.post(
+                f"https://api.telegram.org/bot{os.environ['TELEGRAM_BOT_TOKEN']}/sendPhoto",
+                data={"chat_id": chat_id},
+                files={"photo": ("image.png", result, "image/png")},
+                timeout=120
+            )
+        else:
+            import requests
+
+            response = requests.post(
+                f"https://api.telegram.org/bot{os.environ['TELEGRAM_BOT_TOKEN']}/sendPhoto",
+                data={
+                    "chat_id": chat_id,
+                    "photo": result
+                },
+                timeout=120
+            )
+
+        response.raise_for_status()
+
+    except Exception as e:
+        send_message(chat_id, f"❌ فشل إنشاء الصورة: {str(e)}")
+
 @app.route("/test-image", methods=["GET"])
 def test_image():
     # التحقق من كلمة السر
