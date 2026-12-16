@@ -1,0 +1,19 @@
+services:
+  - type: web
+    name: telegram-worksrouter-bot
+    runtime: python
+    plan: free
+
+    buildCommand: pip install -r requirements.txt
+
+    startCommand: gunicorn app:app --bind 0.0.0.0:$PORT
+
+    envVars:
+      - key: TELEGRAM_BOT_TOKEN
+        sync: false
+
+      - key: WORKSROUTER_API_KEY
+        sync: false
+
+      - key: WORKSROUTER_MODEL
+        sync: false￼Enter
