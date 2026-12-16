@@ -20,6 +20,36 @@ from psycopg.rows import dict_row
 
 app = Flask(__name__)
 
+def generate_image(prompt):
+    api_key = os.environ.get("WORKSROUTER_API_KEY")
+
+    if not api_key:
+        raise Exception("WorksRouter API key is missing")
+
+    client = OpenAI(
+        base_url="https://api.worksrouter.com/v1",
+        api_key=api_key,
+    )
+
+    response = client.images.generate(
+        model="gpt-image-2.5",
+        prompt=prompt,
+    )
+
+    if not response.data:
+        raise Exception("Image generation returned no result")
+
+    image = response.data[0]
+
+    if image.url:
+        return image.url
+
+    if image.b64_json:
+        import base64
+        return base64.b64decode(image.b64_json)
+
+    raise Exception("No image URL or image data returned")
+
 @app.route("/test-image", methods=["GET"])
 def test_image():
     # التحقق من كلمة السر
